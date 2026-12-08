@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Fit Checklist</title>
+<meta name="claude:search" content="A colourful mobile daily to-do app for a fat-loss plan. Tap to tick meals, workout moves with stick-figure diagrams, step goals, hourly desk walk breaks, water glasses and skin habits; ticks are saved per date and reset each new day. A segmented progress ring and streak counter sit in a bright header, like a habit tracker app.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff6a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fit Day">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful, tap-first
+   IDEA a thali of daily habits: six coloured bowls, each one fills as you tick
+   PICTURE segmented progress ring in a saffron header, plus stick-figure move diagrams
+   COLOUR saffron-coral header, warm white ground; teal, violet, saffron, coral, sky, pink per section
+   TYPE Baloo 2 for numbers and titles, Nunito for text
+   LAYOUT one phone column, max 480px centred on wider screens */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ef,#15110e);--card:light-dark(#ffffff,#221b17);--ink:light-dark(#22160f,#fbefe4);--mute:light-dark(#8a7466,#b49d8d);--line:light-dark(#f1e3d4,#33281f);--hd:#ff6a3d;--steps:#0fb5a2;--desk:#7c5cff;--meals:#ff9f1c;--work:#ff3d6e;--water:#2aa9ff;--skin:#ff6fb5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+h1,h2,.num{font-family:"Baloo 2",Nunito,sans-serif;margin:0;line-height:1.05}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:12px}
+.hd{background:var(--hd);color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 18px 0;border-radius:0 0 28px 28px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px;align-items:center}
+.top h1{font-size:40px;font-weight:800}
+.sub{font-size:15px;opacity:.95;margin-top:4px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{background:rgba(255,255,255,.22);border-radius:99px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.ring{position:relative;width:128px;height:128px;background:var(--card);border-radius:50%;color:var(--ink);box-shadow:0 8px 20px -10px rgba(60,20,0,.5)}
+.ring>svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c b{font:800 34px/1 "Baloo 2",sans-serif}
+.ring .c span{font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:3px;justify-content:center}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 18px;scrollbar-width:none}
+.days::-webkit-scrollbar{display:none}
+.dy{flex:none;scroll-snap-align:center;width:48px;height:66px;border-radius:16px;background:rgba(255,255,255,.16);display:grid;place-items:center;padding:6px 0;color:#fff}
+.dy small{font-size:12px;opacity:.9}
+.dy b{font:800 18px/1 "Baloo 2",sans-serif}
+.dy i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.35)}
+.dy i.h{background:#ffe066}.dy i.f{background:#fff}
+.dy.sel{background:#fff;color:var(--hd)}
+.dy.sel i{background:color-mix(in srgb,var(--hd) 35%,#fff)}.dy.sel i.f,.dy.sel i.h{background:var(--hd)}
+.dy.today small{font-weight:800}
+.note{margin:14px 16px 0;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px dashed var(--line);font-size:14px;color:var(--mute);text-align:center}
+.card{margin:14px 12px 0;background:var(--card);border-radius:22px;padding:14px 14px 12px;box-shadow:0 1px 0 var(--line),0 6px 18px -12px rgba(80,40,10,.35)}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
+.ic svg{width:22px;height:22px}
+.ch h2{font-size:22px;font-weight:800}
+.ch .meta{font-size:13px;color:var(--mute);line-height:1.2}
+.cnt{margin-left:auto;font:800 15px/1 "Baloo 2",sans-serif;padding:6px 10px;border-radius:99px;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--k);white-space:nowrap}
+.cnt.ok{background:var(--k);color:#fff}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:9px 4px;min-height:52px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.tk{width:28px;height:28px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--k) 55%,var(--line));flex:none;display:grid;place-items:center;transition:transform .15s}
+.tk svg{width:16px;height:16px;opacity:0}
+.done .tk{background:var(--k);border-color:var(--k)}
+.done .tk svg{opacity:1}
+.done .tx b{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:color-mix(in srgb,var(--k) 70%,transparent);opacity:.6}
+.pop .tk{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.3)}}
+.tx{flex:1;display:grid;gap:1px}
+.tx b{font-weight:800;font-size:16px;line-height:1.25}
+.tx small{font-size:13px;color:var(--mute);line-height:1.25}
+.tm{font:800 15px/1 "Baloo 2",sans-serif;color:var(--k);width:44px;flex:none;white-space:nowrap}
+.tag{font:800 14px/1 "Baloo 2",sans-serif;color:var(--k);white-space:nowrap}
+.th{width:64px;height:50px;flex:none;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,var(--card));display:grid;place-items:center}
+.th svg{width:62px;height:48px}
+.big{display:flex;align-items:baseline;gap:8px;margin:2px 2px 6px}
+.big .num{font-size:44px;font-weight:800;color:var(--k)}
+.big span{color:var(--mute);font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.chip{height:48px;border-radius:14px;border:2px solid color-mix(in srgb,var(--k) 35%,var(--line));display:grid;place-items:center;font:800 15px/1 "Baloo 2",sans-serif;color:var(--k)}
+.chip small{font:700 10px/1 Nunito,sans-serif;display:block;margin-top:-6px}
+.chip.on{background:var(--k);border-color:var(--k);color:#fff}
+.chip.now{box-shadow:0 0 0 3px color-mix(in srgb,var(--k) 30%,transparent)}
+.glass{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gl{height:52px;display:grid;place-items:center}
+.gl svg{width:30px;height:44px}
+.gl .w{fill:color-mix(in srgb,var(--k) 12%,transparent);stroke:var(--k);stroke-width:2.5}
+.gl.on .w{fill:var(--k)}
+.end{margin:16px 12px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.end div{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 1px 0 var(--line)}
+.end small{color:var(--mute);font-size:13px;display:block}
+.end b{font:800 24px/1.1 "Baloo 2",sans-serif}
+.party{margin:14px 12px 0;padding:14px;border-radius:20px;background:var(--ink);color:var(--bg);text-align:center;font:800 20px/1.2 "Baloo 2",sans-serif;display:none}
+.party.show{display:block}
+.sheet{position:fixed;inset:0;background:rgba(20,10,5,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.show{display:flex}
+.sh{background:var(--card);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.sh .dg{background:color-mix(in srgb,var(--work) 8%,var(--card));border-radius:18px;height:220px;display:grid;place-items:center}
+.sh .dg svg{width:100%;height:210px}
+.sh h2{font-size:28px;margin-top:12px}
+.sh p{margin:6px 0 14px;color:var(--mute)}
+.sh .go{width:100%;height:52px;border-radius:16px;background:var(--work);color:#fff;font:800 18px/1 "Baloo 2",sans-serif}
+.lock .row,.lock .chip,.lock .gl{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.pop .tk{animation:none}.tk{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <div class="top">
+      <div>
+        <h1 id="ttl">Today</h1>
+        <div class="sub" id="sub"></div>
+        <div class="pills" id="pills"></div>
+      </div>
+      <div class="ring"><svg viewBox="0 0 120 120" id="ring"></svg><div class="c"><b id="pct">0%</b><span id="stk"></span></div></div>
+    </div>
+    <div class="days" id="days"></div>
+  </header>
+  <div class="note" id="note" hidden></div>
+  <div class="party" id="party">Every box ticked. Proud of you!</div>
+  <main id="main"></main>
+  <div class="end" id="end"></div>
+</div>
+<div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+<script>
+{
+const START=new Date(2026,11,8),END=new Date(2027,3,30);
+const DAY=864e5,WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CK=[[2027,0,1,83.5],[2027,1,1,79.5],[2027,2,1,76],[2027,3,1,72],[2027,3,30,68.5]];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mid=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const dif=(a,b)=>Math.round((mid(a)-mid(b))/DAY);
+const fmt=n=>n.toLocaleString('en-IN');
+const IC={
+ steps:'<path d="M7 3c2 0 3 2 3 5s-1 6-3 6-3-3-3-6 1-5 3-5zm-2 13h5v2a2.5 2.5 0 01-5 0zM16 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zm-2 12h5v1a2.5 2.5 0 01-5 0z" fill="currentColor"/>',
+ desk:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ meals:'<path d="M3 11h18a9 9 0 01-18 0z" fill="currentColor"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ work:'<path d="M2 10h3v4H2zM19 10h3v4h-3zM5 7h3v10H5zM16 7h3v10h-3zM8 11h8v2H8z" fill="currentColor"/>',
+ water:'<path d="M12 2s7 8 7 13a7 7 0 01-14 0c0-5 7-13 7-13z" fill="currentColor"/>',
+ skin:'<path d="M12 2l2.2 6.3L21 9l-5 4.2L17.5 20 12 16.5 6.5 20 8 13.2 3 9l6.8-.7z" fill="currentColor"/>'};
+const TICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ---------- stick figure diagrams: [start pose, end pose, props, arrow joint, front view] ---------- */
+const P=(h,n,p,k,f,e,w,x)=>Object.assign({h,n,p,k,f,e,w},x||{});
+const ST=(x={})=>P([50,18],[50,26],[50,50],[51,67],[51,84],[52,38],[53,50],x);
+const LY=(x={})=>P([18,78],[28,80],[56,81],[72,66],[82,84],[40,83],[52,83],x);
+const MV={
+ chairsq:['Chair squat','Sit to the chair edge, stand up without hands.',[ST({e:[62,30],w:[74,30]}),P([47,29],[45,37],[40,60],[58,60],[58,84],[57,38],[69,37])],[['chair',24,62]],'p'],
+ wallpu:['Wall push-up','Body straight, chest to the wall, push back.',[P([84,25],[78,32],[63,58],[56,72],[50,84],[89,34],[100,36]),P([91,30],[86,36],[66,60],[57,73],[50,84],[88,48],[100,40])],[['wall',102]],'n'],
+ inclpu:['Incline push-up','Hands on chair edge, lower chest, push up.',[P([86,40],[78,44],[48,62],[34,73],[20,84],[79,53],[80,62]),P([84,53],[76,56],[47,69],[33,77],[20,84],[66,52],[80,62])],[['box',72,62,104]],'n'],
+ kneepu:['Knee push-up','Knees down, body straight, chest to floor.',[P([87,48],[80,52],[52,70],[40,84],[22,80],[81,68],[82,84]),P([88,68],[80,70],[52,76],[40,84],[22,80],[70,72],[82,84])],[],'n'],
+ bridge:['Glute bridge','Drive heels down, lift hips, hold 1 sec.',[LY(),LY({p:[56,66],k:[74,62]})],[],'p'],
+ slbridge:['Single-leg bridge','One leg up, lift hips with the other.',[LY({k2:[70,74],f2:[86,68]}),LY({p:[56,67],k:[74,62],k2:[72,58],f2:[88,50]})],[],'p'],
+ deadbug:['Dead bug','Back flat. Lower opposite arm and leg.',[LY({k:[58,62],f:[74,62],e:[30,68],w:[32,56],p:[58,80]}),LY({k:[72,74],f:[90,79],e:[20,74],w:[8,78],p:[58,80],k2:[58,62],f2:[74,62],e2:[30,68],w2:[32,56]})],[],'w'],
+ plank:['Plank','Forearms down, body straight, squeeze tummy.',[null,P([88,66],[80,69],[54,74],[36,79],[18,84],[80,84],[94,84])],[],null],
+ sideplank:['Side plank','On one forearm, lift hips into a line.',[null,P([88,58],[80,63],[54,72],[36,78],[18,84],[80,84],[92,84],{e2:[68,62],w2:[58,70]})],[],null],
+ calf:['Calf raise','Rise high on toes, pause, lower slowly.',[ST({t:[58,84]}),ST({h:[50,10],n:[50,18],p:[50,42],k:[51,59],f:[51,76],e:[52,30],w:[53,42],t:[57,84]})],[],'h'],
+ calfdb:['Calf raise','Hold dumbbells. Rise on toes, lower slowly.',[ST({t:[58,84]}),ST({h:[50,10],n:[50,18],p:[50,42],k:[51,59],f:[51,76],e:[52,30],w:[53,42],t:[57,84]})],[['db']],'h'],
+ hipflex:['Hip flexor stretch','Kneel, tuck hips, shift forward gently.',[P([49,32],[48,40],[46,64],[64,66],[66,84],[56,50],[50,58],{k2:[38,84],f2:[22,84]}),P([56,34],[55,42],[53,66],[66,64],[66,84],[62,52],[56,60],{k2:[40,84],f2:[24,84]})],[],'p'],
+ row:['Dumbbell row','Hinge, back flat, pull to ribs.',[P([82,34],[74,38],[48,54],[54,68],[50,84],[76,52],[77,64]),P([82,34],[74,38],[48,54],[54,68],[50,84],[60,38],[70,50])],[['db']],'w'],
+ press:['Shoulder press','Press straight up, no back arch.',[ST({e:[57,38],w:[56,26]}),ST({e:[54,12],w:[53,0]})],[['db']],'w'],
+ floorpr:['Floor press','Elbows on floor, press over chest.',[LY({e:[38,82],w:[38,70]}),LY({e:[30,66],w:[30,54]})],[['db']],'w'],
+ curl:['Biceps curl','Elbows fixed, curl up, lower slow.',[ST(),ST({w:[62,28]})],[['db']],'w'],
+ hammer:['Hammer curl','Palms face in, curl up, lower slow.',[ST(),ST({w:[62,28]})],[['db']],'w'],
+ ohext:['Overhead triceps','Lower weight behind head, straighten.',[ST({e:[54,8],w:[54,-4]}),ST({e:[54,8],w:[42,20]})],[['db']],'w'],
+ lateral:['Lateral raise','Arms out to shoulder height, lower slow.',[P([60,18],[60,26],[60,50],[55,67],[53,84],[53,38],[51,50],{k2:[65,67],f2:[67,84],e2:[67,38],w2:[69,50],front:1}),P([60,18],[60,26],[60,50],[55,67],[53,84],[45,28],[33,27],{k2:[65,67],f2:[67,84],e2:[75,28],w2:[87,27],front:1})],[['db']],'w'],
+ superman:['Superman','Face down, lift arms, chest and legs.',[P([90,76],[80,80],[50,82],[32,82],[14,83],[98,80],[110,80]),P([90,70],[80,75],[50,82],[32,80],[14,75],[98,71],[110,66])],[],'w'],
+ dip:['Chair dip','Hands on chair, bend elbows, press up.',[P([46,30],[44,38],[46,62],[70,62],[76,84],[42,48],[40,58]),P([48,42],[46,50],[47,72],[70,66],[76,84],[32,52],[40,58])],[['chair',20,58,1]],'p'],
+ goblet:['Goblet squat','Weight at chest, sit hips back, stand.',[ST({e:[56,40],w:[58,32]}),P([56,32],[52,40],[40,64],[60,62],[56,84],[62,52],[62,44])],[['db']],'p'],
+ rdl:['Romanian deadlift','Soft knees, hips back, flat back.',[ST({w:[53,52]}),P([80,36],[72,38],[42,52],[52,68],[50,84],[72,52],[72,66])],[['db']],'w'],
+ lunge:['Reverse lunge','Step back, back knee near floor.',[ST(),P([50,30],[50,38],[50,62],[64,64],[64,84],[52,52],[52,62],{k2:[42,82],f2:[28,84]})],[],'p'],
+ bulg:['Bulgarian split squat','Rear foot on chair, drop straight down.',[P([50,18],[50,26],[50,50],[60,67],[64,84],[52,38],[53,50],{k2:[40,66],f2:[22,62]}),P([48,32],[48,40],[48,64],[66,64],[66,84],[50,52],[51,64],{k2:[38,80],f2:[22,62]})],[['chair',4,62,1],['db']],'p'],
+ stepup:['Step-up','Push through top heel, step down slow.',[P([50,20],[50,28],[50,52],[62,56],[64,70],[52,40],[53,52],{k2:[50,68],f2:[50,84]}),P([66,6],[66,14],[66,38],[67,54],[66,70],[68,26],[69,38],{k2:[66,54],f2:[67,70]})],[['box',56,70,92]],'h'],
+ wallsit:['Wall sit','Back on wall, knees at 90 degrees, hold.',[null,P([30,32],[28,40],[28,64],[50,64],[50,84],[36,50],[46,54])],[['wall',24]],null],
+ walk:['Brisk walk','100 to 120 steps a minute, can still talk.',[null,P([56,18],[54,26],[50,50],[60,66],[66,84],[60,38],[66,46],{k2:[44,67],f2:[34,82],e2:[44,38],w2:[40,48]})],[],null],
+ stretch:['Stretch','Hamstrings, hips, chest. Slow and easy.',[null,P([74,46],[66,48],[44,58],[60,62],[78,84],[76,62],[82,78],{k2:[40,72],f2:[30,84]})],[],null],
+ warm:['Warm-up','Spot march, arm circles, easy squats.',[null,P([50,18],[50,26],[50,50],[60,60],[56,76],[42,16],[46,4],{k2:[49,67],f2:[49,84],e2:[60,16],w2:[56,4]})],[],null]};
+const seg=(a,b,c)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"${c?` stroke="${c}"`:''}/>`:'';
+function fig(q,col,far){
+ const f=k=>q[k+'2']||q[k];
+ let s=`<g stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none">`;
+ s+=`<g stroke="${far}">${seg(q.p,f('k'))}${seg(f('k'),f('f'))}${seg(q.n,f('e'))}${seg(f('e'),f('w'))}</g>`;
+ s+=`<g stroke="${col}">${seg(q.n,q.p)}${seg(q.p,q.k)}${seg(q.k,q.f)}${q.t?seg(q.f,q.t):''}${seg(q.n,q.e)}${seg(q.e,q.w)}</g>`;
+ s+=`<circle cx="${q.h[0]}" cy="${q.h[1]}" r="6.5" fill="${col}" stroke="none"/></g>`;return s}
+function dbs(q,col){return [q.w,q.w2].filter(Boolean).map(w=>`<g fill="${col}"><rect x="${w[0]-6}" y="${w[1]-2}" width="12" height="4" rx="1"/><rect x="${w[0]-7}" y="${w[1]-4.5}" width="3.5" height="9" rx="1"/><rect x="${w[0]+3.5}" y="${w[1]-4.5}" width="3.5" height="9" rx="1"/></g>`).join('')}
+function diagram(id){
+ const m=MV[id],[a,b]=m[2],pr=m[3],K='var(--work)',L='color-mix(in srgb,var(--work) 32%,var(--card))',F='color-mix(in srgb,var(--work) 55%,var(--card))',G='var(--mute)';
+ let s=`<svg viewBox="0 -10 120 100" aria-label="${m[0]} diagram"><line x1="0" y1="86.5" x2="120" y2="86.5" stroke="${G}" stroke-width="2" opacity=".4"/>`;
+ for(const p of pr){
+  if(p[0]==='chair'){const x=p[1],y=p[2],bk=p[3]?x:x;s+=`<g stroke="${G}" stroke-width="3" fill="none" opacity=".75"><line x1="${x}" y1="${y}" x2="${x+20}" y2="${y}"/><line x1="${x+2}" y1="${y}" x2="${x+2}" y2="86"/><line x1="${x+18}" y1="${y}" x2="${x+18}" y2="86"/><line x1="${bk+1}" y1="${y}" x2="${bk+1}" y2="${y-24}"/></g>`}
+  if(p[0]==='wall')s+=`<rect x="${p[1]}" y="-10" width="6" height="97" fill="${G}" opacity=".3"/>`;
+  if(p[0]==='box')s+=`<rect x="${p[1]}" y="${p[2]}" width="${p[3]-p[1]}" height="${86-p[2]}" rx="3" fill="${G}" opacity=".3"/>`}
+ const hasDb=pr.some(p=>p[0]==='db');
+ if(a){s+=`<g opacity=".9">${fig(a,L,L)}${hasDb?dbs(a,L):''}</g>`}
+ s+=fig(b,K,F)+(hasDb?dbs(b,K):'');
+ if(a&&m[4]){const p=a[m[4]],q=b[m[4]],dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy)||1,ox=-dy/len*9,oy=dx/len*9;
+  const x1=p[0]+ox+dx*.15,y1=p[1]+oy+dy*.15,x2=q[0]+ox-dx*.15,y2=q[1]+oy-dy*.15,ang=Math.atan2(y2-y1,x2-x1);
+  s+=`<g stroke="#2aa9ff" stroke-width="2.6" fill="none" stroke-linecap="round"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><path d="M${x2-6*Math.cos(ang-.5)} ${y2-6*Math.sin(ang-.5)}L${x2} ${y2}L${x2-6*Math.cos(ang+.5)} ${y2-6*Math.sin(ang+.5)}"/></g>`}
+ return s+'</svg>'}
+
+/* ---------- the plan ---------- */
+const MENU={1:['Veg omelette, 2 eggs + 3 whites, 1 roti','Rajma + curd','Roasted chana 40 g + green tea','Soya chunk curry, 1 phulka'],
+ 2:['2 moong chilla with 50 g paneer','Chana sabzi + curd','3 egg whites + 1 egg','Paneer bhurji 125 g + salad'],
+ 3:['Veg oats 40 g + 3 egg whites','Palak paneer + dal','Sprouts chaat','Egg curry, 3 eggs (1 yolk), 1 phulka'],
+ 4:['2 besan chilla + 150 g hung curd','Rajma or lobia + curd','150 g hung curd + cinnamon','Paneer or tofu tikka 150 g + veg'],
+ 5:['Egg bhurji, 2 eggs + 3 whites, 1 roti','Mixed dal with soya + curd','Roasted chana 40 g + chaas','Small moong khichdi + 100 g paneer'],
+ 6:['Paneer paratha (50 g paneer) + curd','Chole + salad','Sprouts chaat','5-white omelette + dal soup'],
+ 0:['3 idli + sambar + 3 egg whites','Cheat meal: normal plate, no seconds','Fruit + chaas','Dal soup + 100 g paneer salad']};
+const SESS={1:['Upper body A',['inclpu','row','press','floorpr','curl','ohext']],2:['Lower body A',['goblet','rdl','lunge','bridge','calfdb','plank']],
+ 4:['Upper body B',['kneepu','row','lateral','superman','hammer','dip']],5:['Lower body B',['bulg','slbridge','stepup','wallsit','deadbug','sideplank']]};
+const HOLD={plank:'30 s',sideplank:'20 s each',wallsit:'45 s'};
+function stepsFor(w,maint){
+ if(maint)return[8000,[['Morning walk','45 min'],['Evening walk','30 min']]];
+ const T=[[1,7000,[30]],[2,9000,[40]],[4,11000,[40,20]],[6,13000,[45,20,20]],[8,15000,[50,20,30]],[10,17000,[60,20,40]],[99,20000,[60,30,60]]];
+ const r=T.find(t=>w<=t[0]),nm=['Morning walk','After-lunch walk','Evening walk'];
+ return[r[1],r[2].map((m,i)=>[nm[i],m+' min'])]}
+function setsFor(w,i){
+ if(w<=3)return[2,'12'];if(w<=5)return[3,'12'];if(w<=9)return[3,'10'];
+ if(w<=13)return i<2?[4,'8–10']:[3,'10–12'];if(w===14)return[2,'10'];return[4,'8–12']}
+function plan(d){
+ const di=dif(d,START),w=Math.max(1,Math.floor(di/7)+1),maint=d>END,dow=d.getDay();
+ const [steps,walks]=stepsFor(w,maint);
+ const kcal=maint?'2,000–2,200':w<=4?'1,700–1,800':'1,850–1,950';
+ const glasses=w<=4?12:14,litres=w<=4?3:3.5;
+ const m=MENU[dow];
+ const meals=[['m1','7:00','Warm water, 5 almonds, black coffee',50],['m2','8:30',m[0],400],['m3','11:30','1 fruit + chaas',120],
+  ['m4','1:30',dow===0?m[1]:'Lunch: 2 phulka, dal, sabzi, '+m[1].toLowerCase(),dow===0?null:500],['m5','5:00',m[2],200],['m6','8:30',m[3],430]];
+ if(w>=5||maint)meals.push(['m7','Extra','1 phulka with dal, or banana + milk',220]);
+ let wt,wk=[];
+ if(w===1&&!maint){wt=['Wake-up routine','20 min, no weights'];
+  wk=[['chairsq','2×10'],['wallpu','2×10'],['bridge','2×12'],['deadbug','2×6 each'],['plank','3×15–20 s'],['calf','2×15'],['hipflex','30 s each ×2']]}
+ else if(SESS[dow]){const s=SESS[dow];wt=[s[0],w===14&&!maint?'Easy week, half sets':'45 min'];
+  wk=[['warm','5 min']].concat(s[1].map((id,i)=>{const [n,r]=maint?[4,'8–12']:setsFor(w,i);return[id,HOLD[id]?n+'×'+HOLD[id]:n+'×'+r]}),[['stretch','5 min']])}
+ else if(dow===3){wt=['Long walk + core','Cardio day'];wk=[['walk','60–90 min'],['deadbug','3×8 each'],['plank','3×30 s']]}
+ else if(dow===6){wt=['Long walk',w>=5?'With speed bursts':'Cardio day'];wk=[['walk','60–90 min']];if(w>=5)wk.push(['walk','1 fast, 2 easy ×8','bursts'])}
+ else{wt=['Rest day','Easy walking only'];wk=[['walk','Easy pace'],['stretch','10 min']]}
+ const skin=[['s1','Weigh in','After toilet, before food'],['s2','Vitamin C food','Amla, guava, orange or lemon'],
+  ['s3',dow===0?'No sugar or maida outside cheat meal':'No sugar, maida or fried','Liver first'],['s4','Moisturise after bath',''],['s5','Sunscreen if out',''],['s6','In bed by 11 PM','7 to 8 hours sleep']];
+ return{di,w,maint,dow,steps,walks,kcal,glasses,litres,meals,wt,wk,skin}}
+
+/* ---------- storage ---------- */
+const KEY=k=>'fitday.v1.'+k;
+const load=k=>{try{return JSON.parse(localStorage.getItem(KEY(k)))||{t:{},water:0}}catch(e){return{t:{},water:0}}};
+const save=(k,v)=>{try{localStorage.setItem(KEY(k),JSON.stringify(v))}catch(e){}};
+const MEM={};const get=k=>MEM[k]||(MEM[k]=load(k));
+
+let today=mid(new Date()),sel=today,justTicked=null;
+const $=id=>document.getElementById(id);
+
+function score(d,st){
+ const p=plan(d),t=st.t,c=(ids)=>ids.filter(i=>t[i]).length;
+ const desk=Object.keys(t).filter(k=>k[0]==='d'&&t[k]).length;
+ const steps=['st'].concat(p.walks.map((_,i)=>'wk'+i)),work=p.wk.map((_,i)=>'x'+i),meals=p.meals.map(m=>m[0]),skin=p.skin.map(s=>s[0]);
+ const cats={steps:[c(steps),steps.length],desk:[Math.min(desk,12),12],meals:[c(meals),meals.length],work:[c(work),work.length],water:[Math.min(st.water||0,p.glasses),p.glasses],skin:[c(skin),skin.length]};
+ const fr=Object.values(cats).map(([a,b])=>a/b);
+ return{cats,pct:Math.round(fr.reduce((a,b)=>a+b,0)/fr.length*100)}}
+
+function streak(){
+ let n=0,d=today;const ok=x=>(get(ymd(x)).pct||0)>=80;
+ if(!ok(d))d=add(d,-1);
+ while(d>=START&&ok(d)){n++;d=add(d,-1)}return n}
+
+function render(){
+ const k=ymd(sel),st=get(k),p=plan(sel),sc=score(sel,st),fut=sel>today;
+ st.pct=sc.pct;if(!fut)save(k,st);
+ const isT=+sel===+today;
+ $('ttl').textContent=isT?'Today':WD[sel.getDay()]+' '+sel.getDate();
+ $('sub').textContent=(isT?WD[sel.getDay()]+', '+sel.getDate()+' '+MO[sel.getMonth()]+' · ':'')+(p.maint?'Maintenance':'Day '+Math.max(1,p.di+1)+' · Week '+p.w);
+ $('pills').innerHTML=`<span class="pill">${fmt(p.steps)} steps</span><span class="pill">${p.kcal} kcal</span><span class="pill">120 g protein</span>`;
+ const segs=['steps','desk','meals','work','water','skin'];
+ $('ring').innerHTML=segs.map((c,i)=>{const [a,b]=sc.cats[c],o=-(i*100+4);
+  return `<circle cx="60" cy="60" r="50" pathLength="600" fill="none" stroke="var(--line)" stroke-width="12" stroke-dasharray="92 600" stroke-dashoffset="${o}"/>`+
+  `<circle cx="60" cy="60" r="50" pathLength="600" fill="none" stroke="var(--${c})" stroke-width="12" stroke-dasharray="${92*a/b} 600" stroke-dashoffset="${o}"/>`}).join('');
+ $('pct').textContent=sc.pct+'%';
+ const s=streak();
+ $('stk').innerHTML=`<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="#ffe066"/></svg>${s} day streak`;
+ $('note').hidden=!fut&&isT;
+ $('note').textContent=fut?'Preview of this day. Ticking opens on the day.':'Past day. You can still fix ticks.';
+ $('party').className='party'+(sc.pct===100?' show':'');
+ const head=(c,t,meta,[a,b])=>`<div class="ch"><div class="ic" style="background:var(--${c})"><svg viewBox="0 0 24 24">${IC[c]}</svg></div><div><h2>${t}</h2>${meta?`<div class="meta">${meta}</div>`:''}</div><span class="cnt${a>=b?' ok':''}">${a}/${b}</span></div>`;
+ const row=(id,body,c,extra='')=>`<button class="row${st.t[id]?' done':''}${justTicked===id?' pop':''}" data-id="${id}" aria-pressed="${!!st.t[id]}">${extra}<span class="tx">${body}</span><span class="tk">${TICK}</span></button>`;
+ let h='';
+ // workout
+ h+=`<section class="card" style="--k:var(--work)">${head('work',p.wt[0],p.wt[1],sc.cats.work)}`+
+  p.wk.map(([id,r,alt],i)=>row('x'+i,`<b>${alt==='bursts'?'Speed bursts':MV[id][0]}</b><small>${r}</small>`,'work',`<span class="th" data-mv="${id}" data-r="${r}" role="button" aria-label="Show ${MV[id][0]} diagram">${diagram(id)}</span>`)).join('')+`</section>`;
+ // steps
+ const now=new Date().getHours();
+ h+=`<section class="card" style="--k:var(--steps)">${head('steps','Steps','Week '+p.w+' target',sc.cats.steps)}<div class="big"><span class="num">${fmt(p.steps)}</span><span>steps</span></div>`+
+  row('st',`<b>Hit ${fmt(p.steps)} steps</b>`,'steps')+p.walks.map(([n,m],i)=>row('wk'+i,`<b>${n}</b><small>${m}</small>`,'steps')).join('')+`</section>`;
+ // desk
+ h+=`<section class="card" style="--k:var(--desk)">${head('desk','Desk breaks','Stand, walk 3–5 min, roll shoulders',sc.cats.desk)}<div class="chips">`+
+  Array.from({length:12},(_,i)=>{const hr=9+i,id='d'+hr,lbl=hr>12?hr-12:hr;return `<button class="chip${st.t[id]?' on':''}${isT&&now===hr?' now':''}" data-id="${id}" aria-pressed="${!!st.t[id]}" aria-label="Break at ${lbl} ${hr<12?'AM':'PM'}">${lbl}<small>${hr<12?'am':'pm'}</small></button>`}).join('')+`</div></section>`;
+ // meals
+ h+=`<section class="card" style="--k:var(--meals)">${head('meals','Meals',p.kcal+' kcal · protein every meal',sc.cats.meals)}`+
+  p.meals.map(([id,t,txt,kc])=>row(id,`<b>${txt}</b>`,'meals',`<span class="tm">${t}</span>`).replace('</span><span class="tk">',`</span>${kc?`<span class="tag">${kc}</span>`:''}<span class="tk">`)).join('')+`</section>`;
+ // water
+ h+=`<section class="card" style="--k:var(--water)">${head('water','Water',p.litres+' L · one glass is 250 ml',sc.cats.water)}<div class="glass">`+
+  Array.from({length:p.glasses},(_,i)=>`<button class="gl${i<(st.water||0)?' on':''}" data-g="${i+1}" aria-label="Glass ${i+1}"><svg viewBox="0 0 30 44"><path class="w" d="M4 4h22l-3 36H7z" stroke-linejoin="round"/></svg></button>`).join('')+`</div></section>`;
+ // skin
+ h+=`<section class="card" style="--k:var(--skin)">${head('skin','Skin & liver','',sc.cats.skin)}`+p.skin.map(([id,t,sm])=>row(id,`<b>${t}</b>${sm?`<small>${sm}</small>`:''}`,'skin')).join('')+`</section>`;
+ const main=$('main');main.innerHTML=h;main.className=fut?'lock':'';
+ const nx=CK.map(c=>new Date(c[0],c[1],c[2])).findIndex(c=>c>=today);
+ $('end').innerHTML=nx<0?`<div><small>Goal</small><b>Hold your weight</b></div><div><small>Streak</small><b>${s} days</b></div>`:
+  `<div><small>Next check, ${CK[nx][2]} ${MO[CK[nx][1]]}</small><b>${CK[nx][3]} kg</b></div><div><small>Days to go</small><b>${dif(new Date(CK[nx][0],CK[nx][1],CK[nx][2]),today)}</b></div>`;
+ justTicked=null;renderDays()}
+
+function renderDays(){
+ const el=$('days');const from=add(START,0),n=dif(add(END,14),from);
+ if(!el.dataset.built){el.innerHTML=Array.from({length:n+1},(_,i)=>{const d=add(from,i);return `<button class="dy" data-d="${ymd(d)}"><small>${WD[d.getDay()][0]+WD[d.getDay()].slice(1,2)}</small><b>${d.getDate()}</b><i></i></button>`}).join('');el.dataset.built=1;
+  requestAnimationFrame(()=>{const t=el.querySelector('.sel');if(t)el.scrollLeft=t.offsetLeft-el.clientWidth/2+24})}
+ for(const b of el.children){const d=b.dataset.d,dd=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));
+  b.classList.toggle('sel',d===ymd(sel));b.classList.toggle('today',d===ymd(today));
+  const pc=dd<=today?(get(d).pct||0):0;b.lastChild.className=pc>=80?'f':pc>0?'h':''}}
+
+document.addEventListener('click',e=>{
+ const th=e.target.closest('.th');
+ if(th){e.stopPropagation();const id=th.dataset.mv,m=MV[id];
+  $('sh').innerHTML=`<div class="dg">${diagram(id)}</div><h2>${m[0]}</h2><p>${m[1]} · <b>${th.dataset.r}</b></p><button class="go" id="cls">Got it</button>`;
+  $('sheet').classList.add('show');$('cls').focus();return}
+ if(e.target.id==='sheet'||e.target.id==='cls'){$('sheet').classList.remove('show');return}
+ const dy=e.target.closest('.dy');
+ if(dy){const d=dy.dataset.d;sel=new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8));render();return}
+ if(sel>today)return;
+ const k=ymd(sel),st=get(k);
+ const g=e.target.closest('.gl');
+ if(g){const n=+g.dataset.g;st.water=(st.water===n)?n-1:n;save(k,st);render();return}
+ const r=e.target.closest('[data-id]');
+ if(r){const id=r.dataset.id;st.t[id]=!st.t[id];if(st.t[id])justTicked=id;save(k,st);render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('sheet').classList.remove('show')});
+function tickClock(){const n=mid(new Date());if(+n!==+today){const wasToday=+sel===+today;today=n;if(wasToday)sel=n;$('days').dataset.built='';render()}}
+setInterval(tickClock,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tickClock()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body>
+</html>
